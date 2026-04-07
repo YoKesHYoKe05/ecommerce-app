@@ -1,0 +1,62 @@
+﻿services:
+  - type: web
+    name: cartnova-frontend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    autoDeploy: true
+    envVars:
+      - key: API_UPSTREAM
+        fromService:
+          type: web
+          name: cartnova-backend
+          property: hostport
+
+  - type: web
+    name: cartnova-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    autoDeploy: true
+    envVars:
+      - key: DB_HOST
+        fromService:
+          type: pserv
+          name: cartnova-mysql
+          property: host
+      - key: DB_PORT
+        fromService:
+          type: pserv
+          name: cartnova-mysql
+          property: port
+      - key: DB_NAME
+        value: ecommerce
+      - key: DB_USER
+        value: cartnova
+      - key: DB_PASSWORD
+        sync: false
+      - key: PORT
+        value: 10000
+
+  - type: pserv
+    name: cartnova-mysql
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./mysql.Dockerfile
+    dockerContext: .
+    autoDeploy: true
+    disk:
+      name: mysql-data
+      mountPath: /var/lib/mysql
+      sizeGB: 10
+    envVars:
+      - key: MYSQL_DATABASE
+        value: ecommerce
+      - key: MYSQL_USER
+        value: cartnova
+      - key: MYSQL_PASSWORD
+        sync: false
+      - key: MYSQL_ROOT_PASSWORD
+        sync: false
